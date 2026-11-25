@@ -33,5 +33,10 @@ class Order extends Model
         return $this->belongsTo(RestaurantTable::class);
     }
 
+    public function payments():HasMany
+    {
+        return $this->hasMany(Payment::class);
+    }
+
 
 }

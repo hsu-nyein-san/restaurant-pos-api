@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreOrderRequest;
 use App\Http\Requests\UpdateOrderRequest;
 use App\Http\Resources\OrderResource;
+use App\Http\Resources\PaymentResource;
 use App\Models\Order;
 use Illuminate\Support\Facades\DB;
 
@@ -113,5 +114,16 @@ class OrderController extends Controller
         return response()->json([
             'message'=>'Order delete successfully'
         ]);
+    }
+
+    public function payments(String $id)
+    {
+        $order=Order::findOrFail($id);
+
+        $payment=$order->payments()
+                ->latest()
+                ->get();
+        
+        return PaymentResource::collection($payment);
     }
 }

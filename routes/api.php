@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\CategoryController;
 use App\Http\Controllers\Api\ProductController;
 use App\Http\Controllers\Api\RestaurantTableController;
 use App\Http\Controllers\Api\OrderController;
+use App\Http\Controllers\Api\PaymentController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -21,3 +22,22 @@ Route::apiResource('categories',CategoryController::class);
 Route::apiResource('products',ProductController::class);
 Route::apiResource('restaurant-tables',RestaurantTableController::class);
 Route::apiResource('orders',OrderController::class);
+
+Route::post(
+    '/payments/online',
+    [PaymentController::class,'createOnlinePayment'
+    ]
+);
+
+Route::get('/payments', [PaymentController::class, 'index']);
+Route::post('/payments', [PaymentController::class, 'store']);
+Route::get('/payments/{payment}', [PaymentController::class, 'show'])->whereNumber('payment');
+Route::get('/orders/{id}/payments',[
+    OrderController::class,
+    'payments'
+]);
+
+Route::post('/payments/2c2p/callback',[PaymentController::class,'twoC2pCallback']);
+
+
+

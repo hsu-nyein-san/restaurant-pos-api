@@ -34,5 +34,14 @@ return [
             'channel' => env('SLACK_BOT_USER_DEFAULT_CHANNEL'),
         ],
     ],
+    'two_c2p' => [
+    'base_url' => env('TWO_C2P_BASE_URL'),
+    'merchant_id' => env('TWO_C2P_MERCHANT_ID'),
+    'secret_key' => env('TWO_C2P_SECRET_KEY'),
+    'currency' => env('TWO_C2P_CURRENCY'),
+    'environment' => env('PAYMENT_ENV', 'sandbox'),
+    'frontend_url' => env('FRONTEND_URL'),
+    'backend_public_url' => env('BACKEND_PUBLIC_URL'),
+]
 
 ];
