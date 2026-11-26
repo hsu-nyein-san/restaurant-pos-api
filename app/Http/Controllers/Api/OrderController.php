@@ -11,6 +11,7 @@ use App\Http\Resources\PaymentResource;
 use App\Models\Order;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 
 class OrderController extends Controller
 {
@@ -81,9 +82,12 @@ class OrderController extends Controller
      */
     public function store(StoreOrderRequest $request)
     {
+        Gate::authorize('viewAny',Order::class);
         $validated=$request->validated();
 
-        $order=DB::transaction(function() use ($validated){
+        $userId=$request->user()->id;
+
+        $order=DB::transaction(function() use ($validated,$userId){
             $subtotal=0;
 
             foreach($validated['items'] as $item)
@@ -100,6 +104,7 @@ class OrderController extends Controller
 
             $order=Order::create(
                 [
+                    'user_id'=>$userId,
                     'order_number'=>'ORD' . now()->format('YmdHis'),
                     'restaurant_table_id'=>$validated['restaurant_table_id'] ?? null,
                     'status'=>'pending',
@@ -115,14 +120,16 @@ class OrderController extends Controller
                     $product=\App\Models\Product::findOrFail($items['product_id']);
                     $quantity=$items['quantity'];
                     $unitPrice=$product->price;
+
+                    $order->items()->create([
+                        'product_id'=>$product->id,
+                        'quantity'=>$quantity,
+                        'unit_price'=>$unitPrice,
+                        'subtotal'=>$quantity*$unitPrice
+                    ]);
                 }
 
-            $order->items()->create([
-                'product_id'=>$product->id,
-                'quantity'=>$quantity,
-                'unit_price'=>$unitPrice,
-                'subtotal'=>$quantity*$unitPrice
-            ]);
+            
 
             return $order;
 
@@ -140,6 +147,7 @@ class OrderController extends Controller
      */
     public function show(Order $order)
     {
+        Gate::authorize('update',$order);
         return new OrderResource($order);
     }
 
@@ -148,6 +156,7 @@ class OrderController extends Controller
      */
     public function update(UpdateOrderRequest $request, Order $order)
     {
+        Gate::authorize('update',$order);
         $validated=$request->validated();
 
         $order->update($validated);
@@ -163,6 +172,7 @@ class OrderController extends Controller
      */
     public function destroy(Order $order)
     {
+        Gate::authorize('delete',$order);
         $order->delete();
 
         return response()->json([
@@ -183,6 +193,7 @@ class OrderController extends Controller
 
     public function updateStatus(UpdateOrderStatusRequest $request,Order $order)
     {
+        Gate::authorize('update', $order);
         $validated=$request->validated();
 
         $result=DB::transaction(function () use ($order,$validated)

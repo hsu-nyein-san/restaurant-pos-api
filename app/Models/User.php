@@ -20,7 +20,8 @@ class User extends Authenticatable
     protected $fillable = [
         'name',
         'email',
-        'password'
+        'password',
+        'role'
     ];
 
     protected $hidden=[
@@ -38,5 +39,15 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
         ];
+    }
+
+    public function isAdmin():bool
+    {
+        return $this->role === 'admin';
+    }
+
+    public function isCashier():bool
+    {
+        return $this->role === 'cashier';
     }
 }

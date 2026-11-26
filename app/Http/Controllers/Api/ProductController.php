@@ -18,9 +18,10 @@ class ProductController extends Controller
     {
 
         $validated=$request->validate([
-            'sort_by'=>['sometimes','string','in:name,price,created_at'],
+            'sort_by'=>['sometimes','string','in:id,name,price,created_at,updated_at'],
             'sort_direction'=>['sometimes','string','in:asc,desc'],
-            'per_page'=>['sometimes','integer','min:1'],
+            'per_page'=>['sometimes','integer','min:1','max:100'],
+            'page' => ['sometimes', 'integer', 'min:1'],
             'search' => ['sometimes', 'string', 'max:255'],
 
             'category_id' => ['sometimes', 'integer', 'exists:categories,id'],
@@ -93,7 +94,7 @@ class ProductController extends Controller
         return response()->json([
             'message'=>'Product Created Successfully',
             'data'=>new ProductResource($product->load('category'))
-        ],200);
+        ],201);
     }
 
     /**
@@ -128,7 +129,7 @@ class ProductController extends Controller
         return response()->json([
             'message'=>'Product Updated Successfully',
             'data'=>new ProductResource($product->load('category')->fresh())
-        ],200);
+        ],201);
     }
 
     /**

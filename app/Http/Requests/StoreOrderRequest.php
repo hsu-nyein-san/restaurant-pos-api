@@ -25,8 +25,8 @@ class StoreOrderRequest extends FormRequest
         return [
             'restaurant_table_id'=>'nullable|exists:restaurant_tables,id',
             'items'=>'required|array|min:1',
-            'item.*.product_id'=>'required|exists:products,id',
-            'item.*.quantity'=>'required|integer|min:1',
+            'items.*.product_id'=>'required|exists:products,id',
+            'items.*.quantity'=>'required|integer|min:1',
             'discount'=>'nullable|numeric|min:0',
             'tax'=>'nullable|numeric|min:0'
         ];

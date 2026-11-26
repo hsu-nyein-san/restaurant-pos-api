@@ -13,7 +13,7 @@ class OrderPolicy
      */
     public function viewAny(User $user): bool
     {
-        return false;
+        return in_array($user->role,['admin','cashier']);
     }
 
     /**
@@ -21,7 +21,7 @@ class OrderPolicy
      */
     public function view(User $user, Order $order): bool
     {
-        return false;
+        return in_array($user->role,['admin','cashier']);
     }
 
     /**
@@ -29,7 +29,7 @@ class OrderPolicy
      */
     public function create(User $user): bool
     {
-        return false;
+        return in_array($user->role,['admin','cashier']);
     }
 
     /**
@@ -37,7 +37,11 @@ class OrderPolicy
      */
     public function update(User $user, Order $order): bool
     {
-        return false;
+        if($user->role==='admin')
+        {
+            return true;
+        }
+        return $user->role ==='cashier' && $order->user_id === $user->id;
     }
 
     /**
@@ -45,7 +49,7 @@ class OrderPolicy
      */
     public function delete(User $user, Order $order): bool
     {
-        return false;
+        return $user->role === 'admin';
     }
 
     /**
