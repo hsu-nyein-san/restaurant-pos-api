@@ -13,9 +13,24 @@ class CategoryController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
-        $categories=Category::latest()->get();
+
+        $validated=$request->validate([
+            'sort_by'=>[
+                'sometimes','string','in:name,description,created_at,updated_at'
+            ],
+            'sort_direction'=>[
+                'sometimes','string','in:asc,desc'
+            ],
+            'per_page'=>['sometimes','integer','min:1','max:100'],
+            'page'=>['sometimes','integer','min:1']
+        ]);
+        $sortBy=$validated['sort_by'] ?? 'created_at';
+        $sortDirection=$validated['sort_direction'] ?? 'desc';
+        $perPage=$validated['per_page'] ?? 10;
+
+        $categories=Category::orderBy($sortBy,$sortDirection)->paginate($perPage);
 
         return CategoryResource::collection($categories);
     }

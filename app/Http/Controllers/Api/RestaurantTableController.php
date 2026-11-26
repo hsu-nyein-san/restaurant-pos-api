@@ -7,15 +7,29 @@ use App\Http\Requests\StoreRestaurantTableRequest;
 use App\Http\Requests\UpdateRestaurantTableRequest;
 use App\Http\Resources\RestaurantTableResource;
 use App\Models\RestaurantTable;
+use Illuminate\Http\Request;
 
 class RestaurantTableController extends Controller
 {
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
-        $tables=RestaurantTable::latest()->get();
+        $validated=$request->validate([
+            'sort_by'=>['sometimes','string','in:table_number,capacity,status,created_at,updated_at'],
+            'sort_direction' => ['sometimes', 'string', 'in:asc,desc'],
+            'per_page' => ['sometimes', 'integer', 'min:1', 'max:100'],
+            'page' => ['sometimes', 'integer', 'min:1'],
+
+        ]);
+
+        $sortBy = $validated['sort_by'] ?? 'created_at';
+        $sortDirection = $validated['sort_direction'] ?? 'desc';
+        $perPage = $validated['per_page'] ?? 10;
+
+
+        $tables=RestaurantTable::orderBy($sortBy,$sortDirection)->paginate($perPage);
 
         return RestaurantTableResource::collection($tables);
     }

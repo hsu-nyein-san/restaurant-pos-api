@@ -9,6 +9,7 @@ use App\Http\Requests\UpdateOrderStatusRequest;
 use App\Http\Resources\OrderResource;
 use App\Http\Resources\PaymentResource;
 use App\Models\Order;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 class OrderController extends Controller
@@ -16,8 +17,26 @@ class OrderController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
+        $validated=$request->validate([
+            'sort_by'=>[
+                'sometimes','string','in:id,order_number,restaurant_table_id,status,subtotal,discount,tax,total,created_at,updated_at'
+            ],
+            'sort_direction'=>['sometimes', 'string', 'in:asc,desc'],
+            'per_page'=>['sometimes', 'integer', 'min:1', 'max:100'],
+            'page' => ['sometimes', 'integer', 'min:1'],
+        ]);
+
+        $sortBy = $validated['sort_by'] ?? 'created_at';
+        $sortDirection = $validated['sort_direction'] ?? 'desc';
+        $perPage = $validated['per_page'] ?? 10;
+
+        $order=Order::with('items.product')
+                ->orderBy($sortBy,$sortDirection)
+                ->paginate($perPage);
+
+    
         $orders=Order::with('items.product')->latest()->get();
 
         return OrderResource::collection($orders);

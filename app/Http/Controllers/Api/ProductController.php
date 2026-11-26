@@ -14,9 +14,22 @@ class ProductController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
-        $products=Product::with('category')->latest()->get();
+
+        $validated=$request->validate([
+            'sort_by'=>['sometimes','string','in:name,price,create_at'],
+            'sort_direction'=>['sometimes','string','in:asc,desc'],
+            'per_page'=>['sometimes','integer','min:1']
+        ]);
+
+        $sortBy=$validated['sort_by'] ?? 'created_at';
+        $sortDirection=$validated['sort_direction'] ?? 'desc';
+        $perPage=$validated['per_page'] ?? 10;
+
+        $products=Product::with('category')
+                ->orderBy($sortBy,$sortDirection)
+                ->paginate($perPage);
 
         return ProductResource::collection($products);
     }

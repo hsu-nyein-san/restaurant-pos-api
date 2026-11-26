@@ -17,9 +17,23 @@ class PaymentController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
-        $payments=Payment::latest()->paginate(10);
+
+        $validated=$request->validate([
+            'sort_by'=>[
+                'sometimes','string','in:order_id,payment_method,amount,status,invoice_no,transaction_id,paid_at,created_at,updated_at'
+            ],
+            'sort_direction' => ['sometimes', 'string', 'in:asc,desc'],
+            'per_page' => ['sometimes', 'integer', 'min:1', 'max:100'],
+            'page' => ['sometimes', 'integer', 'min:1'],
+        ]);
+
+        $sortBy = $validated['sort_by'] ?? 'created_at';
+        $sortDirection = $validated['sort_direction'] ?? 'desc';
+        $perPage = $validated['per_page'] ?? 10;
+
+        $payments=Payment::orderBy($sortBy,$sortDirection)->paginate($perPage);
 
         return PaymentResource::collection($payments);
         
