@@ -18,18 +18,59 @@ class ProductController extends Controller
     {
 
         $validated=$request->validate([
-            'sort_by'=>['sometimes','string','in:name,price,create_at'],
+            'sort_by'=>['sometimes','string','in:name,price,created_at'],
             'sort_direction'=>['sometimes','string','in:asc,desc'],
-            'per_page'=>['sometimes','integer','min:1']
+            'per_page'=>['sometimes','integer','min:1'],
+            'search' => ['sometimes', 'string', 'max:255'],
+
+            'category_id' => ['sometimes', 'integer', 'exists:categories,id'],
+            'min_price' => ['sometimes', 'numeric', 'min:0','nullable'],
+            'max_price' => ['sometimes', 'numeric', 'min:0', 'nullable'],
+
         ]);
 
         $sortBy=$validated['sort_by'] ?? 'created_at';
         $sortDirection=$validated['sort_direction'] ?? 'desc';
         $perPage=$validated['per_page'] ?? 10;
 
-        $products=Product::with('category')
-                ->orderBy($sortBy,$sortDirection)
-                ->paginate($perPage);
+        $query=Product::with('category');
+
+        if(! empty($validated['search']))
+        {
+            $search=$validated['search'];
+            $query->where(function ($q) use ($search){
+                $q->where('name','LIKE',"%{$search}%")
+                  ->orWhere('description','LIKE',"%{$search}%");
+            });
+
+        }
+
+        if(isset($validated['category_id']))
+            {
+                $query->where('category_id',$validated['category_id']);
+            }
+
+        if(isset($validated['min_price']))
+            {
+                $query->where('price','>=',$validated['min_price']);
+            }
+
+        if(isset($validated['max_price']))
+            {
+                $query->where('price','<=',$validated['max_price']);
+            }
+
+        if(isset($validated['min_price']) && isset($validated['max_price']) && $validated['max_price'] < $validated['min_price'])
+            {
+                return response()->json([
+                    'message' => 'Max price must be greater than or equal to min price.',
+                ],422);
+            }
+
+        
+        $query->orderBy($sortBy,$sortDirection);
+
+        $products=$query->paginate($perPage);
 
         return ProductResource::collection($products);
     }

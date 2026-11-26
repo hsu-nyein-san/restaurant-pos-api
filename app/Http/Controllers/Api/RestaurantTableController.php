@@ -21,6 +21,12 @@ class RestaurantTableController extends Controller
             'sort_direction' => ['sometimes', 'string', 'in:asc,desc'],
             'per_page' => ['sometimes', 'integer', 'min:1', 'max:100'],
             'page' => ['sometimes', 'integer', 'min:1'],
+            'search' => ['sometimes', 'string', 'max:255'],
+            'status' => ['sometimes','string','in:available'],
+            'capacity'=>['sometimes','integer','min:0'],
+            'min_capacity' => ['sometimes', 'numeric', 'min:1','nullable'],
+            'max_capacity' => ['sometimes', 'numeric', 'min:1', 'nullable'],
+
 
         ]);
 
@@ -28,8 +34,48 @@ class RestaurantTableController extends Controller
         $sortDirection = $validated['sort_direction'] ?? 'desc';
         $perPage = $validated['per_page'] ?? 10;
 
+        $query=RestaurantTable::query();
 
-        $tables=RestaurantTable::orderBy($sortBy,$sortDirection)->paginate($perPage);
+        if(! empty($validated['search']))
+        {
+            $search=$validated['search'];
+            $query->where(function ($q) use ($search){
+                $q->where('table_number','LIKE',"%{$search}%");
+            });
+
+        }
+
+        if(isset($validated['status']))
+            {
+                $query->where('status',$validated['status']);
+            }
+
+        if(isset($validated['capacity']))
+            {
+                $query->where('capacity',$validated['capacity']);
+            }
+
+        if(isset($validated['min_capacity']))
+            {
+                $query->where('capacity','>=',$validated['min_capacity']);
+            }
+
+        if(isset($validated['max_capacity']))
+            {
+                $query->where('capacity','<=',$validated['max_capacity']);
+            }
+
+        if(isset($validated['min_capacity']) && isset($validated['max_capacity']) && $validated['max_capacity'] < $validated['min_capacity'])
+            {
+                return response()->json([
+                    'message' => 'Max capacity must be greater than or equal to min capacity.',
+                ],422);
+            }
+
+        
+
+        $tables=$query->orderBy($sortBy,$sortDirection)->paginate($perPage);
+
 
         return RestaurantTableResource::collection($tables);
     }

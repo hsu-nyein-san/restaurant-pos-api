@@ -26,18 +26,52 @@ class OrderController extends Controller
             'sort_direction'=>['sometimes', 'string', 'in:asc,desc'],
             'per_page'=>['sometimes', 'integer', 'min:1', 'max:100'],
             'page' => ['sometimes', 'integer', 'min:1'],
+            'search' => ['sometimes', 'string', 'max:255'],
+            'status' => ['sometimes','string','in:pending,preparing,ready,completed,cancelled'],
+            'restaurant_table_id' => ['sometimes','integer','exists:restaurant_tables,id'],
+            'from_date' => ['sometimes', 'date'],
+            'to_date' => ['sometimes', 'date', 'after_or_equal:from_date'],
         ]);
 
         $sortBy = $validated['sort_by'] ?? 'created_at';
         $sortDirection = $validated['sort_direction'] ?? 'desc';
         $perPage = $validated['per_page'] ?? 10;
 
-        $order=Order::with('items.product')
-                ->orderBy($sortBy,$sortDirection)
+        $query=Order::with('items.product');
+
+        if(! empty($validated['search']))
+        {
+            $search=$validated['search'];
+            $query->where(function ($q) use ($search) {
+                $q->where('status','LIKE',"%{$search}%")
+                  ->orwhere('order_number','LIKE',"%{$search}%");
+            });
+        }
+
+        if(isset($validated['status']))
+        {
+            $query->where('status',$validated['status']);
+        }
+
+        if(isset($validated['restaurant_table_id']))
+        {
+            $query->where('restaurant_table_id',$validated['restaurant_table_id']);
+        }
+
+        if(isset($validated['from_date']))
+        {
+            $query->whereDate('created_at','>=',$validated['from_date']);
+        }
+
+        if(isset($validated['to_date']))
+        {
+            $query->whereDate('created_at','<=',$validated['to_date']);
+        }
+
+        $orders=$query->orderBy($sortBy,$sortDirection)
                 ->paginate($perPage);
 
     
-        $orders=Order::with('items.product')->latest()->get();
 
         return OrderResource::collection($orders);
     }

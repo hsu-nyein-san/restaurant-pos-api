@@ -24,13 +24,28 @@ class CategoryController extends Controller
                 'sometimes','string','in:asc,desc'
             ],
             'per_page'=>['sometimes','integer','min:1','max:100'],
-            'page'=>['sometimes','integer','min:1']
+            'page'=>['sometimes','integer','min:1'],
+            'search' => ['sometimes', 'string', 'max:255'],
+
+        
         ]);
         $sortBy=$validated['sort_by'] ?? 'created_at';
         $sortDirection=$validated['sort_direction'] ?? 'desc';
         $perPage=$validated['per_page'] ?? 10;
 
-        $categories=Category::orderBy($sortBy,$sortDirection)->paginate($perPage);
+        $query=Category::query();
+
+        if(! empty($validated['search']))
+        {
+            $search=$validated['search'];
+
+            $query->where(function ($q) use ($search) {
+                $q->where('name','LIKE',"%{$search}%")
+                  ->orWhere('description','LIKE',"%{$search}%");
+            });
+        }
+
+        $categories=$query->orderBy($sortBy,$sortDirection)->paginate($perPage);
 
         return CategoryResource::collection($categories);
     }

@@ -7,6 +7,7 @@ use App\Http\Requests\StorePaymentRequest;
 use App\Http\Resources\PaymentResource;
 use App\Models\Order;
 use App\Models\Payment;
+use App\Models\Product;
 use App\Services\TwoC2pService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -27,13 +28,49 @@ class PaymentController extends Controller
             'sort_direction' => ['sometimes', 'string', 'in:asc,desc'],
             'per_page' => ['sometimes', 'integer', 'min:1', 'max:100'],
             'page' => ['sometimes', 'integer', 'min:1'],
+            'search' => ['sometimes', 'string', 'max:255'],
+            'status' => ['sometimes','string','in:paid,pending,failed,refunded'],
+            'payment_method' => ['sometimes','string','in:cash,online'],
+            'from_date' => ['sometimes', 'date'],
+            'to_date' => ['sometimes', 'date', 'after_or_equal:from_date'],
+
         ]);
 
         $sortBy = $validated['sort_by'] ?? 'created_at';
         $sortDirection = $validated['sort_direction'] ?? 'desc';
         $perPage = $validated['per_page'] ?? 10;
 
-        $payments=Payment::orderBy($sortBy,$sortDirection)->paginate($perPage);
+        $query=Payment::query();
+
+        if(! empty($validated['search']))
+        {
+            $search=$validated['search'];
+            $query->where(function ($q) use ($search) {
+                $q->where('invoice_no','LIKE',"%{$search}%")
+                ->orWhere('transaction_id','LIKE',"%{$search}%");
+            });
+        }
+
+        if(isset($validated['status']))
+        {
+            $query->where('status',$validated['status']);
+        }
+
+        if(isset($validated['payment_method']))
+        {
+            $query->where('payment_method',$validated['payment_method']);
+        }
+        if(isset($validated['from_date']))
+        {
+            $query->whereDate('created_at','>=',$validated['from_date']);
+        }
+
+        if(isset($validated['to_date']))
+        {
+            $query->whereDate('created_at','<=',$validated['to_date']);
+        }
+        
+        $payments=$query->orderBy($sortBy,$sortDirection)->paginate($perPage);
 
         return PaymentResource::collection($payments);
         
