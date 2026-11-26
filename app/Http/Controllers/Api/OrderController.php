@@ -132,14 +132,68 @@ class OrderController extends Controller
     {
         $validated=$request->validated();
 
-        $order->update([
-            'status'=>$validated['status']
-        ]);
+        $result=DB::transaction(function () use ($order,$validated)
+        {
+            $order=Order::where('id',$order->id)
+                  ->lockForUpdate()
+                  ->firstOrFail();
+
+            $allowedTransitions=[
+            'pending'=>['preparing','cancelled'],
+            'preparing'=>['ready','cancelled'],
+            'ready'=>['completed'],
+            'completed'=>[],
+            'cancelled'=>[]
+            ];
+
+            $currentStatus=$order->status;
+            $newStatus=$validated['status'];
+
+            if($newStatus === 'cancelled')
+            {
+                $hasPaidPayment=$order->payments()
+                               ->where('status','paid')
+                               ->exists();
+
+                if($hasPaidPayment)
+                {
+                    return [
+                        'success'=>false,
+                        'message'=>'Cannot cancel an order with paid payment. Refund is required.'
+                    ];
+                }
+            }
+
+            if(! in_array($newStatus,$allowedTransitions[$currentStatus]))
+            {
+                return [
+                    'success'=>false,
+                    'message'=>"Cannot change order status from {$currentStatus} to {$newStatus}."
+                ];
+            }
+
+            $order->update([
+            'status'=>$newStatus
+            ]);
+
+            return [
+                'success'=>true,
+                'order'=>$order
+            ];
+
+        });
+
+        if(! $result['success'])
+        {
+            return response()->json([
+                'message'=>$result['message']
+            ],422);
+        }
 
         return response()->json([
             'message'=>'Order status updated successfully.',
             'data' => new OrderResource(
-                $order->load('items.product')
+                $result['order']->load('items.product')
             )
         ]);
     }

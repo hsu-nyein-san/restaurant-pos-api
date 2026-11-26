@@ -15,32 +15,36 @@ Route::get('/user', function (Request $request) {
 
 Route::controller(AuthController::class)->group(function() {
     Route::post('/register','register');
-    Route::get('/login','login');
+    Route::post('/login','login');
 });
 
-Route::apiResource('categories',CategoryController::class);
-Route::apiResource('products',ProductController::class);
-Route::apiResource('restaurant-tables',RestaurantTableController::class);
-Route::apiResource('orders',OrderController::class);
+Route::middleware('auth:sanctum')->group(function (){
+    Route::apiResource('categories',CategoryController::class);
+    Route::apiResource('products',ProductController::class);
+    Route::apiResource('restaurant-tables',RestaurantTableController::class);
+    Route::apiResource('orders',OrderController::class);
 
-Route::post(
-    '/payments/online',
-    [PaymentController::class,'createOnlinePayment'
-    ]
-);
+    Route::post(
+        '/payments/online',
+        [PaymentController::class,'createOnlinePayment'
+        ]
+    );
 
-Route::patch('/orders/{order}/status',[OrderController::class,'updateStatus']);
+    Route::patch('/orders/{order}/status',[OrderController::class,'updateStatus']);
 
 
-Route::get('/payments', [PaymentController::class, 'index']);
-Route::post('/payments', [PaymentController::class, 'store']);
-Route::get('/payments/{payment}', [PaymentController::class, 'show'])->whereNumber('payment');
-Route::get('/orders/{id}/payments',[
-    OrderController::class,
-    'payments'
-]);
+    Route::get('/payments', [PaymentController::class, 'index']);
+    Route::post('/payments', [PaymentController::class, 'store']);
+    Route::post('/payments/{payment}/refund',[PaymentController::class,'refund'])->whereNumber('payment');
 
-Route::post('/payments/2c2p/callback',[PaymentController::class,'twoC2pCallback']);
+    Route::get('/payments/{payment}', [PaymentController::class, 'show'])->whereNumber('payment');
+    Route::get('/orders/{id}/payments',[
+        OrderController::class,
+        'payments'
+    ]);
+
+});
+    Route::post('/payments/2c2p/callback',[PaymentController::class,'twoC2pCallback']);
 
 
 

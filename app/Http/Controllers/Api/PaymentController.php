@@ -255,19 +255,42 @@ class PaymentController extends Controller
         return new PaymentResource($payment);
     }
 
-    // /**
-    //  * Update the specified resource in storage.
-    //  */
-    // public function update(Request $request, string $id)
-    // {
-    //     //
-    // }
+    public function refund(Payment $payment)
+    {
+        $result=DB::transaction(function () use ($payment){
+            $payment=Payment::whereKey($payment->id)
+                    ->lockForUpdate()
+                    ->firstOrFail();
 
-    // /**
-    //  * Remove the specified resource from storage.
-    //  */
-    // public function destroy(string $id)
-    // {
-    //     //
-    // }
+            if($payment->status !== 'paid')
+            {
+                return [
+                    'success'=>false,
+                    'message' => 'Only paid payments can be refunded.',
+                ];
+            }
+
+
+            $payment->update([
+                'status'=>'refunded'
+            ]);
+
+            return [
+                'success'=>true,
+                'payment'=>$payment
+            ];
+        });
+
+        if(! $result['success'])
+        {
+            return response()->json([
+                'message'=>$result['message']
+            ],422);
+        }
+
+        return response()->json([
+            'message'=>'Payment refunded successfully',
+            'data'=>new PaymentResource($result['payment'])
+        ]);
+    }
 }
