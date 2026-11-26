@@ -1,58 +1,209 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Restaurant POS API
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+A RESTful Point of Sale (POS) API built with Laravel for restaurant management. The system provides product and category management, restaurant table management, order processing, payment handling, and role-based authorization.
 
-## About Laravel
+## Features
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+### Authentication & Authorization
+- User registration and login using Laravel Sanctum
+- Token-based authentication
+- Role-based access control (Admin and Cashier)
+- Order ownership and authorization using Laravel Policies
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+### Category Management
+- Create, read, update, and delete categories
+- Protected management endpoints
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+### Product Management
+- Product CRUD operations
+- Product search and filtering
+- Sorting and pagination
 
-## Learning Laravel
+### Restaurant Table Management
+- Create, view, update, and delete restaurant tables
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+### Order Management
+- Create and retrieve orders
+- Manage order items and quantities
+- Automatic subtotal, discount, tax, and total calculation
+- Order status management
+- Order status transition validation
+- Database transactions and row locking
+- Cashier order ownership validation
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+### Payment Management
+- Cash payment processing
+- 2C2P sandbox online payment integration
+- Payment callback handling and verification
+- Payment status tracking
+- Basic refund status management
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+> **Note:** The current refund endpoint updates the payment status in the database. Actual money refunds through the 2C2P gateway are not implemented yet.
 
-## Agentic Development
+## Tech Stack
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+- **Backend:** PHP, Laravel 13
+- **Database:** MySQL
+- **Authentication:** Laravel Sanctum
+- **API Testing:** Postman
+- **Payment Gateway:** 2C2P Sandbox
+- **Development Tools:** Composer, Git, phpMyAdmin
+
+## Installation
+
+### 1. Clone the repository
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+git clone https://github.com/hsu-nyein-san/restaurant-pos-api.git
+cd restaurant-pos-api
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+### 2. Install dependencies
 
-## Contributing
+```bash
+composer install
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+### 3. Configure environment
 
-## Code of Conduct
+Copy the example environment file:
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+```bash
+cp .env.example .env
+```
 
-## Security Vulnerabilities
+Generate the application key:
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+```bash
+php artisan key:generate
+```
 
-## License
+Update your `.env` file with your database configuration:
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+```env
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=restaurant_pos
+DB_USERNAME=root
+DB_PASSWORD=
+```
+
+Configure the 2C2P sandbox credentials if you want to test online payments:
+
+```env
+PAYMENT_ENV=sandbox
+TWO_C2P_MERCHANT_ID=your_merchant_id
+TWO_C2P_SECRET_KEY=your_secret_key
+TWO_C2P_CURRENCY=SGD
+TWO_C2P_BASE_URL=https://sandbox-pgw.2c2p.com
+```
+
+**Important:** Never commit your `.env` file or expose payment credentials.
+
+### 4. Run database migrations
+
+```bash
+php artisan migrate
+```
+
+### 5. Start the development server
+
+```bash
+php artisan serve
+```
+
+The API will be available at:
+
+```text
+http://127.0.0.1:8000
+```
+
+## Authentication
+
+Protected endpoints require a Sanctum Bearer token.
+
+After logging in, copy the returned token and include it in the request header:
+
+```http
+Authorization: Bearer YOUR_ACCESS_TOKEN
+Accept: application/json
+```
+
+## User Roles
+
+| Role | Permissions |
+|---|---|
+| Admin | Manage products, categories, tables, orders, and refunds |
+| Cashier | View products, categories, and tables; create orders and manage authorized orders |
+
+Cashiers can update only their own orders, while administrators can update orders belonging to other users.
+
+## Order Status Flow
+
+```text
+Pending
+   |
+   v
+Preparing
+   |
+   v
+Ready
+   |
+   v
+Completed
+```
+
+Orders can also be cancelled from the Pending or Preparing status, subject to payment restrictions.
+
+## API Modules
+
+All API endpoints use the `/api` prefix.
+
+| Module | Operations |
+|---|---|
+| Authentication | Register, Login, Current User |
+| Categories | CRUD |
+| Products | CRUD, Search, Sort, Pagination |
+| Restaurant Tables | CRUD |
+| Orders | Create, Read, Delete, Status Update |
+| Payments | Create, View, Online Payment, Refund Status |
+
+## API Testing
+
+The API can be tested using Postman.
+
+Example login request:
+
+```http
+POST /api/login
+Content-Type: application/json
+Accept: application/json
+```
+
+```json
+{
+    "email": "your_email@example.com",
+    "password": "your_password"
+}
+```
+
+Use the returned access token to test protected endpoints.
+
+## Future Improvements
+
+- Automated API testing with Pest or PHPUnit
+- API documentation using OpenAPI / Swagger
+- Inventory and stock management
+- Sales reports and dashboard
+- Actual 2C2P refund integration
+
+## Author
+
+**Hsu Nyein San**
+
+GitHub: [hsu-nyein-san](https://github.com/hsu-nyein-san)
+
+---
+
+*This project was developed as a practical backend development project to demonstrate REST API development, database relationships, authentication, authorization, payment integration, and business logic using Laravel.*
