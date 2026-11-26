@@ -29,6 +29,9 @@ Route::post(
     ]
 );
 
+Route::patch('/orders/{order}/status',[OrderController::class,'updateStatus']);
+
+
 Route::get('/payments', [PaymentController::class, 'index']);
 Route::post('/payments', [PaymentController::class, 'store']);
 Route::get('/payments/{payment}', [PaymentController::class, 'show'])->whereNumber('payment');
@@ -38,6 +41,7 @@ Route::get('/orders/{id}/payments',[
 ]);
 
 Route::post('/payments/2c2p/callback',[PaymentController::class,'twoC2pCallback']);
+
 
 
 

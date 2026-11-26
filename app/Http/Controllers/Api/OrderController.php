@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreOrderRequest;
 use App\Http\Requests\UpdateOrderRequest;
+use App\Http\Requests\UpdateOrderStatusRequest;
 use App\Http\Resources\OrderResource;
 use App\Http\Resources\PaymentResource;
 use App\Models\Order;
@@ -125,5 +126,21 @@ class OrderController extends Controller
                 ->get();
         
         return PaymentResource::collection($payment);
+    }
+
+    public function updateStatus(UpdateOrderStatusRequest $request,Order $order)
+    {
+        $validated=$request->validated();
+
+        $order->update([
+            'status'=>$validated['status']
+        ]);
+
+        return response()->json([
+            'message'=>'Order status updated successfully.',
+            'data' => new OrderResource(
+                $order->load('items.product')
+            )
+        ]);
     }
 }
