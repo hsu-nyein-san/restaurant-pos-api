@@ -1,7 +1,7 @@
 FROM php:8.4-apache-bookworm
 
 RUN apt-get update && apt-get install -y \
-    git curl unzip zip libzip-dev \
+    git curl unzip zip libzip-dev ca-certificates \
     && docker-php-ext-install pdo_mysql bcmath pcntl zip \
     && a2enmod rewrite \
     && apt-get clean \
