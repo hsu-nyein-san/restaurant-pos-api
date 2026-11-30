@@ -25,7 +25,7 @@ class UpdateRestaurantTableRequest extends FormRequest
     {
         return [
             'table_number'=>[
-                'required','string','max:255',Rule::unique('restaurant_tables','table_number')->ignore($this->route('restaurant_table'))
+                'sometimes','required','string','max:255',Rule::unique('restaurant_tables','table_number')->ignore($this->route('restaurant_table'))
             ],
             'capacity' => 'required|integer|min:1',
             'status' => 'sometimes|in:available,occupied,reserved',
