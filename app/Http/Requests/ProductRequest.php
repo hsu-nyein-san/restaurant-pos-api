@@ -22,6 +22,18 @@ class ProductRequest extends FormRequest
      */
     public function rules(): array
     {
+        if ($this->isMethod('PATCH')) {
+        return [
+            'category_id' => 'sometimes|required|exists:categories,id',
+            'name' => 'sometimes|required|max:255',
+            'description' => 'sometimes|nullable|string',
+            'price' => 'sometimes|required|numeric|min:0',
+            'cost_price' => 'sometimes|nullable|numeric|min:0',
+            'stock_quantity' => 'sometimes|required|integer|min:0',
+            'image' => 'sometimes|nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
+        ];
+    }
+
         return [
             'category_id'=>'required|exists:categories,id',
             'name'=>'required|max:255',
