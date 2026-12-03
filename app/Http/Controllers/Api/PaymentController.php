@@ -256,7 +256,7 @@ class PaymentController extends Controller
 
                 if(($data['respCode'] ?? null) === '0000')
                     {
-                        $isSuccessful=($data['respCode']) ?? null === '0000' && ($data['paymentStatus'] ?? null) === 'AUTHORIZED';
+                        $isSuccessful =(($data['respCode'] ?? null) === '0000') && (($data['paymentStatus'] ?? null) === 'AUTHORIZED');
                         
                         if($isSuccessful)
                         {

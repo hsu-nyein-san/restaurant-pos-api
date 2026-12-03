@@ -16,6 +16,13 @@ services:
       DB_DATABASE: restaurant_pos
       DB_USERNAME: pos_user
       DB_PASSWORD: ${DB_PASSWORD}
+      TWO_C2P_BASE_URL: ${TWO_C2P_BASE_URL}
+      TWO_C2P_MERCHANT_ID: ${TWO_C2P_MERCHANT_ID}
+      TWO_C2P_SECRET_KEY: ${TWO_C2P_SECRET_KEY}
+      TWO_C2P_CURRENCY: ${TWO_C2P_CURRENCY}
+      PAYMENT_ENV: ${PAYMENT_ENV}
+      FRONTEND_URL: ${FRONTEND_URL}
+      BACKEND_PUBLIC_URL: ${BACKEND_PUBLIC_URL}
     depends_on:
       mysql:
         condition: service_healthy

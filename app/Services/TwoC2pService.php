@@ -30,7 +30,7 @@ class TwoC2pService
             'amount'     =>number_format((float) $order->total,2,'.',''),
             'currencyCode'=>config('services.two_c2p.currency'),
             'locale'    =>'en',
-            'frontendReturnUrl'=>config('services.two_c2p.frontend_url'.'/payment/return'),
+            'frontendReturnUrl' => config('services.two_c2p.frontend_url') . '/payment/return',
             'backendReturnUrl' =>config('services.two_c2p.backend_public_url') . '/api/payments/2c2p/callback',
             'nonceStr'=>bin2hex(random_bytes(16))
 
